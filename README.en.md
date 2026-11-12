@@ -38,4 +38,8 @@ Read the [data and alert guide](docs/MONITORING.zh-CN.md), [email operations](do
 
 The stable release promotes accepted candidate implementations. The frozen RC4/RC2 M5 soak retains its historical anomaly and capture-order repair; it is not a new 24-hour soak of 0.1.0. Reports distinguish fixture tests, real protocol checks, production observations and long-duration evidence.
 
-May Monitor is derived from [Komari](https://github.com/komari-monitor/komari), with independently selected and reviewed updates. Retained Go module names and protocol fields are technical identities, not an endorsement of every upstream feature. See [LICENSE](LICENSE) and [CHANGELOG](CHANGELOG.md).
+## Upstream and licensing
+
+May Monitor Server is derived from [Komari](https://github.com/komari-monitor/komari) and maintained in a standalone GitHub repository outside its fork network. Upstream changes are selected, reviewed and adapted as needed; upstream releases are not adopted automatically.
+
+Upstream commit history, copyright, [LICENSE](LICENSE) and [NOTICE](NOTICE) are retained. Existing Go module names and protocol fields are technical identities, not an endorsement of every upstream feature. Creating a standalone repository does not change the source attribution or licensing obligations.

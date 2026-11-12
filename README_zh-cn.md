@@ -7,3 +7,7 @@
 - [SMTP 邮件](docs/EMAIL.zh-CN.md)
 - [只读接入](docs/READ-ONLY-INTEGRATION.zh-CN.md)
 - [全部文档与历史记录](docs/README.md)
+
+## 上游与许可
+
+源自 [Komari](https://github.com/komari-monitor/komari)，以独立仓库维护。上游版权与许可继续保留，详见[项目首页的上游说明](README.md#上游与许可)与 [LICENSE](LICENSE)。

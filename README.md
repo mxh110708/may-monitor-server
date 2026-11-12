@@ -51,6 +51,10 @@
 
 0.1.0 是已验收候选实现的稳定发行。M5 的 24 小时长测使用冻结的 RC4／RC2 资产，保留了一次历史异常及后续采样顺序修正记录；它不是 0.1.0 的另一轮全新 24 小时验收。实际历史、资源和清理证据见[Deploy 收尾记录](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-CLOSEOUT-2026-10-27.zh-CN.md)。
 
-May Monitor 源自 [Komari](https://github.com/komari-monitor/komari)，独立选择、审查和适配上游变更，不自动跟随其发行。Go 模块、部分数据文件及协议字段中的 `komari` 是保留的技术名称；不代表通用扩展或旧迁移工具仍获支持。许可证与版权声明见 [LICENSE](LICENSE)。
-
 反馈请附 Server／Agent／Web／主题版本、浏览器、发生时间、数据是否推进和脱敏错误；不要上传数据库、完整备份、节点 Token 或 SMTP 配置。
+
+## 上游与许可
+
+May Monitor Server 源自 [Komari](https://github.com/komari-monitor/komari)，以独立 GitHub 仓库维护，不属于上游的 fork 网络。上游变更按需选择、审查和适配，不自动跟随其发行。
+
+保留上游提交历史、版权、[LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Go 模块、部分数据文件及协议字段中的 `komari` 是保留的技术名称；不代表通用扩展或旧迁移工具仍获支持。独立建库不改变代码来源或许可要求。
