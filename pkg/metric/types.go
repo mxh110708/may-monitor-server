@@ -527,6 +527,7 @@ func (q AggregateQuery) Validate() error {
 //
 // AggregatePoint 表示一个聚合桶的结果。
 type AggregatePoint struct {
+	excluded int
 	// SeriesIdentity is opt-in query metadata, never part of public JSON.
 	// Clear or rebuild it after changing EntityID or Tags (including map contents);
 	// grouping trusts the immutable snapshot. Compare Key(), not pointer addresses.
@@ -556,6 +557,10 @@ type AggregatePoint struct {
 	// Tags 标识该聚合桶所属的逻辑序列。
 	Tags map[string]string `json:"tags,omitempty"`
 }
+
+// ValidCount excludes failed probes only from average latency weights.
+// Count remains the total number of probes for loss reporting.
+func (p AggregatePoint) ValidCount() int { return p.Count - p.excluded }
 
 // Stats stores or computes summary statistics for a point series.
 //

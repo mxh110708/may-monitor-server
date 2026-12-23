@@ -938,8 +938,8 @@ func weightedAggregateValue(points []metric.AggregatePoint, skipNegative bool) (
 		if skipNegative && point.Value < 0 {
 			continue
 		}
-		sum += point.Value * float64(point.Count)
-		count += point.Count
+		sum += point.Value * float64(point.ValidCount())
+		count += point.ValidCount()
 	}
 	if count == 0 {
 		return nil, 0

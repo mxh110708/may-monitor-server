@@ -1,6 +1,6 @@
 # Build May Monitor Server
 
-Baseline: the 0.1.0 release family. Use the selected tag's `frontend.lock.json`, Go **1.27.3**, Node **22.23.4** and locked dependencies. Preserve upstream licensing and the default capability policy. This is a development workflow, not an installation or deployment script.
+Use the current checkout's `frontend.lock.json`, Go **1.27.5**, Node **22.23.4** and locked dependencies. Preserve upstream licensing and the default capability policy. This is a development workflow, not an installation or deployment script.
 
 ## 1. Build the pinned frontend
 

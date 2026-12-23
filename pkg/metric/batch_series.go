@@ -120,6 +120,7 @@ func (s *Store) seriesBatchDefined(ctx context.Context, query BatchSeriesQuery, 
 		Definitions: definitions,
 		Values:      make(map[string]map[Aggregation][]AggregatePoint, len(query.Specs)),
 	}
+	var pingResolution time.Duration
 	var states queryStateArena
 	defer states.release() // Includes SQL, decoding, cancellation and output errors.
 	accumulators := make(map[string]*metricSeriesAccumulator, len(query.Specs))
@@ -127,7 +128,7 @@ func (s *Store) seriesBatchDefined(ctx context.Context, query BatchSeriesQuery, 
 	for _, spec := range query.Specs {
 		values := make(map[Aggregation][]AggregatePoint, len(spec.Aggregations))
 		accumulator := &metricSeriesAccumulator{
-			spec: spec, compression: s.cfg.RollupPolicy.compression(), states: &states,
+			spec: spec, compression: s.rollupPolicy().compression(), states: &states,
 			includeSeriesIdentity: query.IncludeSeriesIdentity,
 			groups:                make(map[rollupKey]*rollupAggregateState), rateGroups: make(map[rollupKey]*rollupAggregateState),
 		}
@@ -145,7 +146,7 @@ func (s *Store) seriesBatchDefined(ctx context.Context, query BatchSeriesQuery, 
 		result.Values[spec.MetricName] = values
 		accumulators[spec.MetricName] = accumulator
 
-		policy := s.cfg.RollupPolicy
+		policy := s.rollupPolicy()
 		if definition, ok := definitions[spec.MetricName]; ok {
 			if definition.RetentionDays <= 0 {
 				continue
@@ -167,6 +168,10 @@ func (s *Store) seriesBatchDefined(ctx context.Context, query BatchSeriesQuery, 
 		}
 		group.metricNames[spec.MetricName] = struct{}{}
 		group.fields |= rollupFieldsForAggregations(spec.Aggregations)
+		if spec.MetricName == "ping.latency_ms" && slices.Contains(spec.Aggregations, AggAvg) {
+			pingResolution = resolution
+			group.fields |= rollupReadMin
+		}
 	}
 
 	// Dictionary IDs can be created by a hot-to-persisted flush. Resolve them
@@ -205,8 +210,19 @@ func (s *Store) seriesBatchDefined(ctx context.Context, query BatchSeriesQuery, 
 		}
 	}
 
+	var losses map[rollupKey]*rollupAggregateState
+	if pingResolution > 0 {
+		losses, err = s.pingLossBuckets(ctx, query, pingResolution, accumulators["ping.latency_ms"], accumulators["ping.loss"])
+		if err != nil {
+			return BatchSeriesResult{}, err
+		}
+	}
 	for metricName, accumulator := range accumulators {
-		values, err := accumulator.points(query.Order)
+		var paired map[rollupKey]*rollupAggregateState
+		if metricName == "ping.latency_ms" {
+			paired = losses
+		}
+		values, err := accumulator.points(query.Order, paired)
 		if err != nil {
 			return BatchSeriesResult{}, err
 		}
@@ -491,7 +507,7 @@ func (s *Store) scanCoarseRollupGroup(query BatchSeriesQuery, group *batchSeries
 		if !matched {
 			continue
 		}
-		summary := newRollupBucketWithDigest(s.cfg.RollupPolicy.compression(), group.key.needDigest)
+		summary := newRollupBucketWithDigest(s.rollupPolicy().compression(), group.key.needDigest)
 		for _, childKey := range childKeys {
 			child := parent.children[childKey]
 			mergeRollupValues(summary, child.count, child.sum, child.sumSq, child.min, child.max, child.firstVal, child.firstTS, child.lastVal, child.lastTS, child.digest, group.key.needDigest)
@@ -649,7 +665,40 @@ func mergeRollupValues(target *rollupBucket, count int64, sum, sumSq, min, max, 
 	}
 }
 
-func (a *metricSeriesAccumulator) points(order Order) (map[Aggregation][]AggregatePoint, error) {
+// Called under rollupViewMu: keep the loss and latency reads in the same
+// view, including when the caller requests a different loss interval.
+func (s *Store) pingLossBuckets(ctx context.Context, query BatchSeriesQuery, resolution time.Duration, latency, loss *metricSeriesAccumulator) (map[rollupKey]*rollupAggregateState, error) {
+	spec := latency.spec
+	if loss != nil && loss.spec.Interval == spec.Interval && loss.spec.PreserveSeries == spec.PreserveSeries &&
+		loss.spec.GroupByEntity == spec.GroupByEntity && rollupFieldsForAggregations(loss.spec.Aggregations)&rollupReadSum != 0 {
+		return loss.groups, nil
+	}
+	for _, state := range latency.groups {
+		if state.summary.min != -1 {
+			continue
+		}
+		spec.MetricName, spec.Aggregations = "ping.loss", []Aggregation{AggSum}
+		ids, identities, err := s.loadSeriesDictionary(ctx, seriesDictionaryPlan{
+			MetricNames: []string{spec.MetricName}, EntityIDs: query.EntityIDs, Tags: query.Tags, OmitTags: true,
+		})
+		if err != nil {
+			return nil, err
+		}
+		paired := &metricSeriesAccumulator{spec: spec, needSummary: true, states: latency.states, compression: latency.compression, groups: make(map[rollupKey]*rollupAggregateState)}
+		accs := map[string]*metricSeriesAccumulator{spec.MetricName: paired}
+		group := &batchSeriesGroup{key: batchSeriesGroupKey{resolution: resolution}, metricNames: map[string]struct{}{spec.MetricName: {}}, fields: rollupReadSum}
+		if err := s.scanPersistedRollupGroup(ctx, query, group, ids, accs); err != nil {
+			return nil, err
+		}
+		if err := s.scanMemoryRollupGroup(query, group, identities, accs); err != nil {
+			return nil, err
+		}
+		return paired.groups, nil
+	}
+	return nil, nil
+}
+
+func (a *metricSeriesAccumulator) points(order Order, loss map[rollupKey]*rollupAggregateState) (map[Aggregation][]AggregatePoint, error) {
 	values := make(map[Aggregation][]AggregatePoint, len(a.spec.Aggregations))
 	var summaryKeys []rollupKey
 	if a.needSummary {
@@ -694,7 +743,7 @@ func (a *metricSeriesAccumulator) points(order Order) (map[Aggregation][]Aggrega
 				}
 				count = int(state.summary.count)
 			}
-			points = append(points, AggregatePoint{
+			point := AggregatePoint{
 				SeriesIdentity: state.outputIdentity,
 				MetricName:     a.spec.MetricName,
 				EntityID:       key.entityID,
@@ -702,11 +751,29 @@ func (a *metricSeriesAccumulator) points(order Order) (map[Aggregation][]Aggrega
 				Value:          value,
 				Count:          count,
 				Tags:           state.tags,
-			})
+			}
+			if aggregation == AggAvg && state.summary.min == -1 && loss[key] != nil {
+				point.excludePingFailures(state.summary, loss[key].summary)
+			}
+			points = append(points, point)
 		}
 		values[aggregation] = points
 	}
 	return values, nil
+}
+
+// A failed probe contributes -1 to latency and 1 to the paired loss sum.
+func (p *AggregatePoint) excludePingFailures(latency, loss *queryRollupSummary) {
+	lost := int(loss.sum)
+	if latency.count != loss.count || lost <= 0 || lost > p.Count || float64(lost) != loss.sum {
+		return
+	}
+	p.excluded = lost
+	if valid := p.ValidCount(); valid > 0 {
+		p.Value = (latency.sum + loss.sum) / float64(valid)
+	} else {
+		p.Value = -1
+	}
 }
 
 func rollupCounterRate(samples []rollupRateSample) float64 {
