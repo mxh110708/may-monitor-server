@@ -1,6 +1,6 @@
 # May Monitor Server 文档
 
-当前教程基线为 Server／Agent／Web 0.1.0；配套 Status 2.2.2-may.17、Deploy 0.9.38。中文为主，[English overview](../README.en.md) 与 [English operations](OPERATIONS.en.md) 提供英文说明。
+当前教程基线为 Server／Agent／Web 0.1.1；配套 Status 2.2.2-may.18、Manager 1.0.0。中文为主，[English overview](../README.en.md) 与 [English operations](OPERATIONS.en.md) 提供英文说明。
 
 | 顺序 | 文档 |
 | --- | --- |
@@ -15,7 +15,7 @@
 
 ## 历史证据
 
-- [0.1.0 稳定发行](../RELEASE-0.1.0.md)、[CHANGELOG](../CHANGELOG.md)。
+- [0.1.1 稳定发行](../RELEASE-0.1.1.md)、[CHANGELOG](../CHANGELOG.md)。
 - [2026-10-24 初始安全审查](SECURITY-REVIEW-2026-10-24.zh-CN.md)。
 - [RC7](../RELEASE-0.1.0-rc.7.md)、[RC8](../RELEASE-0.1.0-rc.8.md)、[RC9](../RELEASE-0.1.0-rc.9.md)：以各候选当时范围为准。
 - [M5 冻结长测](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-M4-M5-2026-10-25.zh-CN.md)与[首阶段收尾](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-CLOSEOUT-2026-10-27.zh-CN.md)：保留历史异常，不将 RC 长测改称稳定版新长测。

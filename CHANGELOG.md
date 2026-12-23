@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-23
+
+Exclude failed probes from average latency and keep their counts in packet loss. Bound the report backlog, batch retention cleanup and preserve recent buckets on policy reload. Correct month-end renewal, GPU temperature precision and theme directory permissions.
+
 ## 0.1.0 — 2026-10-27
 
 Promote the accepted RC9 monitoring implementation to the first stable release, pin Web 0.1.0 and retain all security defaults. Real SMTP configuration is explicitly deferred by the operator. See RELEASE-0.1.0.md for acceptance boundaries and unchanged frozen M5 evidence.

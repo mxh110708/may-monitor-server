@@ -89,4 +89,4 @@ the import graph again after every dependency or source change.
 
 ## Review provenance and current release
 
-`v0.1.0-rc.1` was the first package of the reviewed profile; the current documentation baseline is stable `0.1.0`, including the later fixes recorded in release notes. The initial review is historical evidence, not a renewed audit of every later commit. See the [shared security review](https://github.com/mxh110708/may-monitor-server/blob/v0.1.0-rc.1/docs/SECURITY-REVIEW-2026-10-24.zh-CN.md). Release manifests pin all three source commits. No automatic installation or production migration is authorized.
+`v0.1.0-rc.1` was the first package of the reviewed profile; the current documentation baseline is stable `0.1.1`, including the later fixes recorded in release notes. The initial review is historical evidence, not a renewed audit of every later commit. See the [shared security review](https://github.com/mxh110708/may-monitor-server/blob/v0.1.0-rc.1/docs/SECURITY-REVIEW-2026-10-24.zh-CN.md). Release manifests pin all three source commits. No automatic installation or production migration is authorized.

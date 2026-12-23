@@ -6,7 +6,7 @@ A self-hosted monitoring system for host telemetry, tiered history, scheduled ne
 
 ## Components and scope
 
-The documentation baseline is Server/Agent/Web **0.1.0**, May Status **2.2.2-may.17** and Deploy **0.9.38**, checked on 2026-10-27. Debian 12/13 amd64 is the lifecycle acceptance target; a cross-compiled artifact is not native runtime acceptance.
+The documentation baseline is Server/Agent/Web **0.1.1**, May Status **2.2.2-may.18** and Manager **1.0.0**, checked on 2026-12-23. Debian 12/13 amd64 is the lifecycle acceptance target; a cross-compiled artifact is not native runtime acceptance.
 
 - Server stores identities, metrics, history, probe tasks, alert policies and events.
 - [Agent](https://github.com/mxh110708/may-monitor-agent) collects host data and runs configured probes.

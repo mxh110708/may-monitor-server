@@ -8,13 +8,13 @@
 
 | 组件 | 职责 | 文档基线 |
 | --- | --- | --- |
-| 本仓库 Server | 节点身份、指标存储、历史、探测任务、告警及 HTTP／RPC 接口 | 0.1.0 |
-| [May Monitor Agent](https://github.com/mxh110708/may-monitor-agent) | 主机采集、连接与上报、执行已配置探测 | 0.1.0 |
-| [May Monitor Web](https://github.com/mxh110708/may-monitor-web) | 默认前端、初始化、管理、历史和告警界面，构建后嵌入 Server | 0.1.0 |
-| [May Status](https://github.com/mxh110708/may-monitor-theme-status) | 经审查、摘要固定的公开状态主题 | 2.2.2-may.17 |
-| [May VPS Deploy](https://github.com/mxh110708/may-vps-deploy) | Windows 运维控制端，管理组件、私人归档、HTTPS 来源和只读接入 | 0.9.38 |
+| 本仓库 Server | 节点身份、指标存储、历史、探测任务、告警及 HTTP／RPC 接口 | 0.1.1 |
+| [May Monitor Agent](https://github.com/mxh110708/may-monitor-agent) | 主机采集、连接与上报、执行已配置探测 | 0.1.1 |
+| [May Monitor Web](https://github.com/mxh110708/may-monitor-web) | 默认前端、初始化、管理、历史和告警界面，构建后嵌入 Server | 0.1.1 |
+| [May Status](https://github.com/mxh110708/may-monitor-theme-status) | 经审查、摘要固定的公开状态主题 | 2.2.2-may.18 |
+| [May VPS Manager](https://github.com/mxh110708/may-vps-manager) | Windows 运维控制端，管理组件、私人归档、HTTPS 来源和只读接入 | 1.0.0 |
 
-以上是 2026-10-27 文档核对时的配套版本；升级前仍要核对所选 Release、锁文件和兼容说明。正式生命周期验收目标为 Debian 12／13 amd64；ARM 等交叉编译附件不等于对应平台已完成运行验收。
+以上是 2026-12-23 文档核对时的配套版本；升级前仍要核对所选 Release、锁文件和兼容说明。正式生命周期验收目标为 Debian 12／13 amd64；ARM 等交叉编译附件不等于对应平台已完成运行验收。
 
 ## 功能与默认边界
 
@@ -45,7 +45,7 @@
 | SMTP、重试与独立检查发信 | [邮件](docs/EMAIL.zh-CN.md) |
 | Deploy／watchdog 读取授权 | [只读接口](docs/READ-ONLY-INTEGRATION.zh-CN.md) |
 | 固定前端和源码构建 | [Build](docs/BUILD.md) |
-| 旧轮次验收、已知缺口与变更 | [文档目录](docs/README.md)、[0.1.0 说明](RELEASE-0.1.0.md)、[CHANGELOG](CHANGELOG.md) |
+| 旧轮次验收、已知缺口与变更 | [文档目录](docs/README.md)、[0.1.1 说明](RELEASE-0.1.1.md)、[CHANGELOG](CHANGELOG.md) |
 
 ## 证据与来源
 
