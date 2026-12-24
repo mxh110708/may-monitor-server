@@ -13,6 +13,7 @@ import (
 	"github.com/komari-monitor/komari/database/dbcore"
 	"github.com/komari-monitor/komari/database/models"
 	"github.com/komari-monitor/komari/database/tasks"
+	"github.com/komari-monitor/komari/internal/billing"
 	"github.com/komari-monitor/komari/internal/config"
 	"github.com/komari-monitor/komari/internal/metricstore"
 	"github.com/komari-monitor/komari/pkg/rpc"
@@ -300,23 +301,17 @@ func getNodesLatestStatus(ctx context.Context, req *rpc.JsonRpcRequest) (any, *r
 		onlineSet[uuid] = true
 	}
 
-	// Hidden 过滤
-	if meta.Principal == nil || !meta.Principal.HasRole(rpc.RoleAdmin) {
-		cinfo, err := clients.GetAllClientBasicInfo()
-		if err != nil {
-			return nil, rpc.MakeError(rpc.InternalError, "Failed to get client info", err.Error())
+	cinfo, err := clients.GetAllClientBasicInfo()
+	if err != nil {
+		return nil, rpc.MakeError(rpc.InternalError, "Failed to get client info", nil)
+	}
+	nodes := make(map[string]models.Client, len(cinfo))
+	for _, c := range cinfo {
+		if c.Hidden && (meta.Principal == nil || !meta.Principal.HasRole(rpc.RoleAdmin)) {
+			delete(latest, c.UUID)
+			continue
 		}
-		hidden := make(map[string]bool, len(cinfo))
-		for _, c := range cinfo {
-			if c.Hidden {
-				hidden[c.UUID] = true
-			}
-		}
-		for uuid := range latest {
-			if hidden[uuid] {
-				delete(latest, uuid)
-			}
-		}
+		nodes[c.UUID] = c
 	}
 
 	// 如果指定 uuid 但找不到，直接返回 not found
@@ -327,6 +322,7 @@ func getNodesLatestStatus(ctx context.Context, req *rpc.JsonRpcRequest) (any, *r
 	}
 
 	type recordLike struct {
+		TrafficPeriod   *billing.Period     `json:"traffic_period,omitempty"`
 		Client          string              `json:"client"`
 		Time            time.Time           `json:"time"`
 		Cpu             float32             `json:"cpu"`
@@ -365,8 +361,13 @@ func getNodesLatestStatus(ctx context.Context, req *rpc.JsonRpcRequest) (any, *r
 		if rep == nil {
 			return
 		}
+		period, _, err := billing.Project(nodes[uuid], *rep)
+		if err != nil {
+			return
+		}
 		stats := getPingStatsForNode(uuid, pingTasks)
 		rl := recordLike{
+			TrafficPeriod:  period,
 			Client:         uuid,
 			Time:           rep.UpdatedAt,
 			Cpu:            float32(rep.CPU.Usage),

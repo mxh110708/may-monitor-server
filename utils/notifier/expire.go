@@ -10,13 +10,12 @@ import (
 	"github.com/komari-monitor/komari/internal/config"
 	"github.com/komari-monitor/komari/pkg/timeutil"
 	"github.com/komari-monitor/komari/utils/messageSender"
-	"github.com/komari-monitor/komari/utils/renewal"
 )
 
 func CheckExpire() {
 	cfg, err := config.GetMany(map[string]any{
 		config.ExpireNotificationEnabledKey:  false,
-		config.ExpireNotificationLeadDaysKey: 7,
+		config.ExpireNotificationLeadDaysKey: float64(7),
 	})
 	if err != nil {
 		return
@@ -74,9 +73,5 @@ func CheckExpire() {
 				Emoji:   "⏳",
 			})
 		}
-	}
-
-	for _, client := range clients_all {
-		renewal.CheckAndAutoRenewal(client)
 	}
 }

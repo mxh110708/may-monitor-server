@@ -159,6 +159,7 @@ func GetClientByUUID(uuid string) (models.Client, error) {
 	if err := dbcore.GetDBInstance().Where("uuid = ?", uuid).First(&client).Error; err != nil {
 		return models.Client{}, err
 	}
+	resolveRegion(&client)
 	return client, nil
 }
 
@@ -175,6 +176,9 @@ func GetAllClientBasicInfo() ([]models.Client, error) {
 	if err := dbcore.GetDBInstance().Find(&clients).Error; err != nil {
 		return nil, err
 	}
+	for i := range clients {
+		resolveRegion(&clients[i])
+	}
 	return clients, nil
 }
 
@@ -185,6 +189,17 @@ func SaveClient(updates map[string]interface{}) error {
 		return fmt.Errorf("invalid client UUID")
 	}
 
+	if raw, exists := updates["region_override"]; exists {
+		code, ok := raw.(string)
+		if !ok {
+			return fmt.Errorf("invalid region override")
+		}
+		normalized, err := normalizeCode(code)
+		if err != nil {
+			return err
+		}
+		updates["region_override"] = normalized
+	}
 	if v, exists := updates["traffic_limit"]; exists {
 		if val, ok := v.(float64); ok {
 			if val < 0 || val > math.MaxInt64-1 {
@@ -215,6 +230,17 @@ func SaveClient(updates map[string]interface{}) error {
 		}
 	}
 
+	if raw, ok := updates["expired_at"]; ok {
+		// Only an explicit date change replaces the original monthly anchor.
+		var previous models.Client
+		if err := db.Select("expired_at").Where("uuid = ?", clientUUID).First(&previous).Error; err != nil {
+			return err
+		}
+		stamp, valid := raw.(time.Time)
+		if !valid || previous.ExpiredAt == nil || !stamp.Equal(*previous.ExpiredAt) {
+			updates["renewal_day"] = 0
+		}
+	}
 	updates["updated_at"] = time.Now().UTC()
 
 	return db.Model(&models.Client{}).Where("uuid = ?", clientUUID).Updates(updates).Error

@@ -1,6 +1,6 @@
 # Installation and operations
 
-Baseline: Server/Agent/Web 0.1.1, with Debian 12/13 amd64 lifecycle acceptance. The [Chinese manual](OPERATIONS.zh-CN.md) includes detailed paths and troubleshooting.
+Baseline: Server/Web 0.1.2, Agent 0.1.1, with Debian 12/13 amd64 lifecycle acceptance. The [Chinese manual](OPERATIONS.zh-CN.md) includes detailed paths and troubleshooting.
 
 ## Install and verify
 

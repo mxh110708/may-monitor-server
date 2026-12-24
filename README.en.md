@@ -10,7 +10,7 @@ Install Server with a private working directory and a trusted HTTPS endpoint. In
 
 ## Components and scope
 
-The documentation baseline is Server/Agent/Web **0.1.1**, May Status **2.2.2-may.18** and Manager **1.0.1**. Debian 12/13 amd64 is the lifecycle acceptance target; a cross-compiled artifact is not native runtime acceptance.
+The documentation baseline is Server/Web **0.1.2**, Agent **0.1.1**, May Status **2.2.2-may.19** and Manager **1.0.1**. Debian 12/13 amd64 is the lifecycle acceptance target; a cross-compiled artifact is not native runtime acceptance.
 
 - Server stores identities, metrics, history, probe tasks, alert policies and events.
 - [Agent](https://github.com/mxh110708/may-monitor-agent) collects host data and runs configured probes.

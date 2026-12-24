@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 — 2026-12-24
+
+内嵌 Web 0.1.2，配套 May Status 2.2.2-may.19，可继续使用 Agent 0.1.1。升级前做好一致性备份。
+
+- 每个节点可按周、月、年或自定义天数重置用量，分别选择时间与时区。默认保留原始统计。使用服务商已用量校准本期额度，历史与实时速率保持不变。
+- 到期日期按原账期补齐。HTTP 上报与 WebSocket 在线节点均参与检查。仅更新监控记录，不触发付款。
+- 支持手动指定国家代码。地区缺失时可从规范节点名识别旗帜。
+
 ## 0.1.1 — 2026-12-23
 
 Exclude failed probes from average latency and keep their counts in packet loss. Bound the report backlog, batch retention cleanup and preserve recent buckets on policy reload. Correct month-end renewal, GPU temperature precision and theme directory permissions.

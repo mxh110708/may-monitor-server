@@ -7,8 +7,10 @@ import (
 	"time"
 
 	"github.com/komari-monitor/komari/database/clients"
+	"github.com/komari-monitor/komari/database/dbcore"
 	"github.com/komari-monitor/komari/database/models"
 	messageevent "github.com/komari-monitor/komari/database/models/messageEvent"
+	"github.com/komari-monitor/komari/internal/billing"
 	"github.com/komari-monitor/komari/internal/config"
 	logger "github.com/komari-monitor/komari/utils/log"
 	"github.com/komari-monitor/komari/utils/messageSender"
@@ -33,10 +35,6 @@ func CheckTraffic() {
 		logger.Error("notifier", "failed to get traffic limit percentage", "error", err)
 	}
 
-	if cfg <= 0 {
-		return
-	}
-
 	// 起始阈值：例如 80%，非5的倍数则从上取整到最近的5的倍数，例如 83->85
 	startThreshold := cfg
 	baseStep := min(int(math.Ceil(startThreshold/5.0)*5.0), 100)
@@ -47,9 +45,6 @@ func CheckTraffic() {
 	}
 
 	for _, c := range allClients {
-		if c.TrafficLimit <= 0 {
-			continue
-		}
 
 		r, ok := reports[c.UUID]
 		if !ok {
@@ -58,19 +53,36 @@ func CheckTraffic() {
 
 		// 计算不同类型的使用值
 		used := computeUsedByType(strings.ToLower(c.TrafficLimitType), r.Network.TotalUp, r.Network.TotalDown)
+		period, encoded, err := billing.Project(c, *r)
+		if err != nil {
+			logger.Error("billing", "traffic projection failed", "error", err)
+			continue
+		}
+		key := "traffic:" + c.UUID + ":" + c.TrafficLimitType
+		if period != nil {
+			if err := billing.Persist(dbcore.GetDBInstance(), c, encoded); err != nil {
+				logger.Error("billing", "traffic checkpoint failed", "error", err)
+				continue
+			}
+			used = period.Used
+			key += ":" + period.Start.Format(time.RFC3339)
+		}
+		if cfg <= 0 || c.TrafficLimit <= 0 {
+			continue
+		}
 		if used <= 0 {
 			continue
 		}
 
 		pct := float64(used) / float64(c.TrafficLimit) * 100.0
 		if pct < startThreshold {
+			trafficCache.Delete(key)
 			continue
 		}
 
 		// 当前所在阈值步进（5%的倍数）
 		curStep := max(int(math.Floor(pct/5.0)*5.0), baseStep)
 
-		key := "traffic:" + c.UUID
 		last, _ := trafficCache.Get(key)
 		lastStep, _ := last.(int)
 
@@ -96,18 +108,7 @@ func CheckTraffic() {
 }
 
 func computeUsedByType(t string, up, down int64) int64 {
-	switch t {
-	case "up":
-		return up
-	case "down":
-		return down
-	case "sum":
-		return up + down
-	case "min":
-		return min(up, down)
-	default: // "max"
-		return max(up, down)
-	}
+	return billing.Used(t, up, down)
 }
 
 func humanBytes(b int64) string {

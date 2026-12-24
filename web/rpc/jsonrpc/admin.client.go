@@ -2,11 +2,13 @@ package jsonrpc
 
 import (
 	"context"
+	"github.com/komari-monitor/komari/internal/billing"
+	"time"
 
 	"github.com/komari-monitor/komari/database/auditlog"
 	"github.com/komari-monitor/komari/database/clients"
-	"github.com/komari-monitor/komari/internal/metricstore"
 	"github.com/komari-monitor/komari/database/records"
+	"github.com/komari-monitor/komari/internal/metricstore"
 	"github.com/komari-monitor/komari/pkg/rpc"
 	agent_runtime "github.com/komari-monitor/komari/web/agent"
 )
@@ -110,6 +112,19 @@ func adminEditClient(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.Js
 	uuid, _ := update["uuid"].(string)
 	if uuid == "" {
 		return nil, rpc.MakeError(rpc.InvalidParams, "Invalid or missing UUID", nil)
+	}
+	current, err := clients.GetClientByUUID(uuid)
+	if err != nil {
+		return nil, rpc.MakeError(rpc.InvalidParams, "Client not found", nil)
+	}
+	now := time.Now().UTC()
+	reports, online := agent_runtime.GetScopedMonitoringState([]string{uuid}, now)
+	report, found := reports[uuid]
+	if !online[uuid] || !found {
+		report.UpdatedAt = time.Time{}
+	}
+	if err := billing.Configure(ctx, current, update, &report, now); err != nil {
+		return nil, rpc.MakeError(rpc.InvalidParams, err.Error(), nil)
 	}
 	if err := clients.SaveClient(update); err != nil {
 		return nil, rpc.MakeError(rpc.InternalError, err.Error(), nil)
