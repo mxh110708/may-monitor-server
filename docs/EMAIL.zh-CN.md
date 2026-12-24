@@ -4,7 +4,7 @@
 
 ## 配置 SMTP
 
-由服务器操作者在进程工作目录中创建 `notification-smtp.json`。Deploy 管理的 Server 工作目录是 `/var/lib/may-monitor-server`；独立 watchdog 使用自己的工作目录和配置副本。JSON 格式如下，所有值均为占位符：
+由服务器操作者在进程工作目录中创建 `notification-smtp.json`。Manager 管理的 Server 工作目录是 `/var/lib/may-monitor-server`；独立 watchdog 使用自己的工作目录和配置副本。JSON 格式如下，所有值均为占位符：
 
 ```json
 {
@@ -38,6 +38,6 @@
 
 watchdog JSON 增加 `"delivery": "email"` 即使用相同邮件发送器；`"delivery": "none"` 表示只检查和保存状态。Server 与 watchdog 不共享本机文件，应分别安装专用配置，避免 Server 整机失联时邮件也依赖该机器。
 
-watchdog 使用专用只读授权和已核验的 Server UUID，不使用管理员凭据。当前服务只有一份读取授权，Deploy 和 watchdog 共用其值及有效范围；轮换或续期后两端都要更新。状态文件有内核互斥锁，同一文件不能运行两个检查进程；正常退出或进程异常结束后锁自动释放，不需要删除锁文件。
+watchdog 使用专用只读授权和已核验的 Server UUID，不使用管理员凭据。当前服务只有一份读取授权，Manager 和 watchdog 共用其值及有效范围；轮换或续期后两端都要更新。状态文件有内核互斥锁，同一文件不能运行两个检查进程；正常退出或进程异常结束后锁自动释放，不需要删除锁文件。
 
 本版本支持 Linux watchdog。真实外发的收件人、授权码、邮件服务可达性及投递结果，需要操作者配置后另行验证。本地 TLS SMTP 夹具验收不能当成真实邮箱已收到邮件。

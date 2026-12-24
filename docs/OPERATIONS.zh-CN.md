@@ -1,10 +1,10 @@
 # May Monitor 安装与维护
 
-基线：Server／Agent／Web 0.1.0。正式生命周期验收面向 Debian 12／13 amd64。以下路径是受管布局或明确标注的手动示例，不含实际实例地址和凭据。当前静态主题为独立产品 May Status，不能代替后台或 Agent。
+基线：Server／Agent／Web 0.1.1。正式生命周期验收面向 Debian 12／13 amd64。以下路径是受管布局或明确标注的手动示例，不含实际实例地址和凭据。当前静态主题为独立产品 May Status，不能代替后台或 Agent。
 
 ## 先确定管理方式
 
-使用 May VPS Deploy 时，以实例维护为入口，让其建立专用用户、systemd、私有配置、固定程序和恢复点。不要同时在同一路径运行手动安装脚本。已有非受管服务先核对归属和备份，名称相同不能自动接管。
+使用 May VPS Manager 时，以实例维护为入口，让其建立专用用户、systemd、私有配置、固定程序和恢复点。不要同时在同一路径运行手动安装脚本。已有非受管服务先核对归属和备份，名称相同不能自动接管。
 
 手动运维时，操作者负责账户、监听、TLS、日志、数据库、一致性备份及恢复。不要直接执行保留在仓库中的 `*.upstream-disabled` 脚本，也不要为使用当前主题而开启所有上游扩展。
 
@@ -17,7 +17,7 @@
 | `/var/lib/may-monitor-server/` | Server 工作目录，数据库、配置和状态；专用账户可写、目录私有。 |
 | `may-monitor-agent` 及其 `/etc`／`/var/lib` 目录 | Agent 配置、报告与统计状态，与 Server 分开。 |
 | `/usr/local/share/may-monitor/themes/<lock-sha256>/` | root 管理的固定静态主题；服务账户不能原地修改。 |
-| Deploy 私人归档 | SSH 信任、安装身份、加密凭据和同组件恢复材料。 |
+| Manager 私人归档 | SSH 信任、安装身份、加密凭据和同组件恢复材料。 |
 
 底层可能保留 `komari.db`、`komari-theme.json` 等技术文件名。不能仅凭文件名把正常数据库当作旧版本残留删除。数据库实际路径由命令与配置决定，应从本机受管记录核对。
 
@@ -25,7 +25,7 @@
 
 1. 选择发行版本和架构，校验附件字节数、SHA-256、发行说明与来源提交。源码 ZIP、Web dist 和 Server 程序不是同一种附件。
 2. 核对选定机器、SSH 主机密钥、已有进程、监听和数据归属。先保存可用的恢复入口与同组件快照。
-3. 使用专用无登录账户及私有工作目录，显式指定回环监听和数据库。受管安装由 Deploy 完成；手动调试的命令结构如下，尖括号须先替换：
+3. 使用专用无登录账户及私有工作目录，显式指定回环监听和数据库。受管安装由 Manager 完成；手动调试的命令结构如下，尖括号须先替换：
 
 ```bash
 ./may-monitor-server server --listen '127.0.0.1:<LOOPBACK_PORT>' --database '/var/lib/may-monitor-server/data/komari.db'
@@ -42,9 +42,15 @@
 
 在目标 Server 创建节点并取得该节点专用 Token，每个安装单独绑定。Server 管理员密码、只读令牌和自动发现密钥不能替代节点 Token。
 
-使用 Deploy 安装时，写入前通过凭据核验确认 Client UUID 和 Server 安装 UUID，再安装固定 Agent。手动方式见[Agent 教程](https://github.com/mxh110708/may-monitor-agent/blob/main/docs/OPERATIONS.zh-CN.md)。HTTPS 必须可信，远程控制和自动更新维持关闭。
+使用 Manager 安装时，写入前通过凭据核验确认 Client UUID 和 Server 安装 UUID，再安装固定 Agent。手动方式见[Agent 教程](https://github.com/mxh110708/may-monitor-agent/blob/main/docs/OPERATIONS.zh-CN.md)。HTTPS 必须可信，远程控制和自动更新维持关闭。
 
 验收检查节点身份、实际版本、连接状态、报告时间连续推进及历史落盘。网页打开、systemd active 或一次合成上报都不能证明真实 Agent 持续正常。WebSocket 连接与 HTTP 回退租约分开管理，断开和新鲜度不能相互替代。
+
+### 增加节点还是恢复旧节点
+
+- 新主机先创建新节点，明确名称、所属组、可见范围和需要加入的探测任务。每个 Agent 使用独立令牌，无需启用自动注册。
+- 重装或迁移前记录原节点 UUID、最后报告和历史范围，确认原 Agent 已离线。使用同一节点的有效凭据继续上报。不要靠创建同名节点找回历史。
+- 若节点已有主机数据但没有线路曲线，先检查探测任务成员、目标、协议和采样时间。Agent 采集与任务调度分别核对。
 
 ## 开放公开状态页
 
@@ -54,7 +60,7 @@
 
 ## 只读接入和独立检查
 
-Deploy 和 watchdog 读取使用专用只读快照，限定 UUID 范围和到期时间；不接受管理员会话或管理员 API Key 降格使用。详见[只读合同](READ-ONLY-INTEGRATION.zh-CN.md)。当前只有一份服务端读取授权，所有共享调用方要同步轮换与续期。
+Manager 和 watchdog 读取使用专用只读快照，限定 UUID 范围和到期时间；不接受管理员会话或管理员 API Key 降格使用。详见[只读合同](READ-ONLY-INTEGRATION.zh-CN.md)。当前只有一份服务端读取授权，所有共享调用方要同步轮换与续期。
 
 独立 watchdog 使用同一发行的 Linux Server 二进制：
 
@@ -62,7 +68,7 @@ Deploy 和 watchdog 读取使用专用只读快照，限定 UUID 范围和到期
 ./may-monitor-server watchdog --config '/etc/may-monitor-watchdog/watchdog.json' --state '/var/lib/may-monitor-watchdog/state.json'
 ```
 
-令牌由受保护环境 `MAY_MONITOR_WATCHDOG_READ_TOKEN` 提供，不能写进 URL 或命令参数。检查器先取得健康证据再累计失联，同一状态文件只能由一个进程持有。应放在不同主机；同机 PrivateNetwork 测试不能覆盖 Server 宿主机故障。完整单元、权限、确认次数、凭据续期与卸载见[Deploy 独立检查手册](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-WATCHDOG.zh-CN.md)。
+令牌由受保护环境 `MAY_MONITOR_WATCHDOG_READ_TOKEN` 提供，不能写进 URL 或命令参数。检查器先取得健康证据再累计失联，同一状态文件只能由一个进程持有。应放在不同主机；同机 PrivateNetwork 测试不能覆盖 Server 宿主机故障。完整单元、权限、确认次数、凭据续期与卸载见[Manager 独立检查手册](https://github.com/mxh110708/may-vps-manager/blob/main/docs/MONITOR-WATCHDOG.zh-CN.md)。
 
 ## 数据与告警
 
@@ -79,6 +85,19 @@ Deploy 和 watchdog 读取使用专用只读快照，限定 UUID 范围和到期
 更新先校验完整归档再解包，遇到链接、未知文件、归属漂移或未处理事务停止写入。取消和提交确认丢失先核对同一事务。恢复前保留当前数据，避免把升级后新指标无必要地覆盖回旧快照。
 
 恢复后核对服务、实际版本、安装 UUID、HTTPS、节点凭据、历史、当前报告和读授权，全部一致才提交。旧 Komari 导入桥已退出当前产品流程，不能拿它当作通用 May 恢复方法；正常的 May schema 维护仍然保留。
+
+### Manager 1.0.1 的受管检查
+
+就地升级使用目标主机已有的受管配置，保留管理员和节点身份。运行中的 Agent 需要至少三次在线采样且报告时间推进。原先停用的 Agent 应保持停用。更换令牌或地址走单独的配置维护，详见[组件生命周期](DEPLOY-LIFECYCLE.zh-CN.md)。
+
+新装或经该版升级的服务使用 systemd journal。以下只读命令按主机角色选用。共享前先删除日志中的地址、节点标识和凭据。
+
+```bash
+journalctl -u may-monitor-server.service --since '15 minutes ago' --no-pager
+journalctl -u may-monitor-agent.service --since '15 minutes ago' --no-pager
+```
+
+已有 `logs/service.log` 留在原机，新快照排除该诊断文件。保存一致性快照时仍需核对数据库、配置、恢复所需资源及可用空间。超限时先检查成员和大小，勿删除数据库、WAL 或历史来绕过检查。
 
 ## 日常检查与排错
 

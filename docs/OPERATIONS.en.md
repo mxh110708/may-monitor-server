@@ -1,11 +1,11 @@
 # Installation and operations
 
-Baseline: Server/Agent/Web 0.1.0, with Debian 12/13 amd64 lifecycle acceptance. The [Chinese manual](OPERATIONS.zh-CN.md) includes detailed paths and troubleshooting.
+Baseline: Server/Agent/Web 0.1.1, with Debian 12/13 amd64 lifecycle acceptance. The [Chinese manual](OPERATIONS.zh-CN.md) includes detailed paths and troubleshooting.
 
 ## Install and verify
 
 1. Select the exact Release and architecture. Verify its size, SHA-256 and source manifest. A Web bundle or source archive is not the Server executable.
-2. Prefer the [Deploy](https://github.com/mxh110708/may-vps-deploy) managed lifecycle. It creates dedicated non-login accounts, private configuration, explicit loopback listeners and component-scoped snapshots. Do not mix manual writes with its transaction ownership.
+2. Prefer the [Manager](https://github.com/mxh110708/may-vps-manager) managed lifecycle. It creates dedicated non-login accounts, private configuration, explicit loopback listeners and component-scoped snapshots. Do not mix manual writes with its transaction ownership.
 3. For manual operation, provide your own account, private working directory, service unit, backup and HTTPS boundary. Explicitly pass the listener and database. The syntax below requires replacing the port placeholder:
 
 ```bash
@@ -27,7 +27,7 @@ First-run setup defaults to a private site. Review node and field visibility bef
 
 Missing, stale, invalid and unauthorized metrics remain unknown. Host-to-target ICMP, TCP and HTTP probes measure different paths; none automatically measures the user's full proxy session. See [metrics and alerts](MONITORING.zh-CN.md).
 
-The [scoped read contract](READ-ONLY-INTEGRATION.zh-CN.md) uses one token digest, explicit node scope and expiry. There is currently one grant; every client sharing it must be updated on rotation, including Deploy and watchdog. Never substitute an administrator API key.
+The [scoped read contract](READ-ONLY-INTEGRATION.zh-CN.md) uses one token digest, explicit node scope and expiry. There is currently one grant; every client sharing it must be updated on rotation, including Manager and watchdog. Never substitute an administrator API key.
 
 The Linux Server binary also provides:
 
@@ -35,7 +35,7 @@ The Linux Server binary also provides:
 ./may-monitor-server watchdog --config '/etc/may-monitor-watchdog/watchdog.json' --state '/var/lib/may-monitor-watchdog/state.json'
 ```
 
-Supply `MAY_MONITOR_WATCHDOG_READ_TOKEN` through a protected service environment. Run it on another host to cover a Server-host outage. A single state file has exclusive process ownership. The complete unit and renewal procedure are in the [watchdog guide](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-WATCHDOG.zh-CN.md).
+Supply `MAY_MONITOR_WATCHDOG_READ_TOKEN` through a protected service environment. Run it on another host to cover a Server-host outage. A single state file has exclusive process ownership. The complete unit and renewal procedure are in the [watchdog guide](https://github.com/mxh110708/may-vps-manager/blob/main/docs/MONITOR-WATCHDOG.zh-CN.md).
 
 ## Upgrade and recover
 
@@ -44,6 +44,12 @@ Record exact versions, asset digests, installation identity, current runtime sta
 Take a consistent component snapshot, including configuration, databases/WAL and referenced theme material. Backing up only an actively written SQLite main file is insufficient. Verify archives before extraction. On cancellation or uncertain acknowledgement, reconcile the same transaction instead of replaying it.
 
 Restore only the chosen component and retain current data before overwriting it. Check service/version, UUID, HTTPS, credentials, history and fresh reports before committing recovery. Do not restart or restore tunnels, proxies and SSH as a side effect of a controller-only restore.
+
+### Managed installations with Manager 1.0.1
+
+In-place upgrades preserve the managed host configuration. Check identity and timestamps across at least three online samples for running Agents. A stopped Agent stays stopped. Reuse a node UUID when reinstalling after its former Agent goes offline. For a new node, register a separate identity and verify task membership.
+
+Newly installed or upgraded units send output to the systemd journal. Inspect `journalctl -u may-monitor-server.service` or `journalctl -u may-monitor-agent.service` on the relevant host and redact output before sharing. Existing `logs/service.log` stays on the host and is excluded from new recovery snapshots.
 
 ## Alerts and diagnosis
 

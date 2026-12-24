@@ -49,7 +49,7 @@ read-only metrics endpoint. It requires an operator-configured token digest,
 explicit client UUIDs and an expiration, and never promotes its bearer namespace
 to an administrator principal. See [the read-only integration contract](docs/READ-ONLY-INTEGRATION.zh-CN.md).
 
-The paired Deploy lifecycle uses dedicated service users, loopback-only server
+The paired Manager lifecycle uses dedicated service users, loopback-only server
 listeners and component-scoped consistency snapshots. Its agent credential
 confirmation endpoint returns only the authenticated agent UUID and server
 version, without registration or synthetic reporting. Operator-provided setup

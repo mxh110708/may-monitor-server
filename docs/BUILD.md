@@ -1,6 +1,6 @@
 # Build May Monitor Server
 
-Use the current checkout's `frontend.lock.json`, Go **1.27.5**, Node **22.23.4** and locked dependencies. Preserve upstream licensing and the default capability policy. This is a development workflow, not an installation or deployment script.
+Use the current checkout's [frontend.lock.json](../frontend.lock.json), Go **1.27.5**, Node **22.23.4** and locked dependencies. Preserve upstream licensing and the default capability policy. This is a development workflow, not an installation or deployment script.
 
 ## 1. Build the pinned frontend
 
@@ -47,8 +47,14 @@ The Linux release profile uses Zig **0.14.1**, CGO, `netgo,osusergo`, external s
 
 Record Server/Web commits, tool versions, asset names, sizes and SHA-256 in the release manifest. Pair the versioned release note with the artifacts. Do not overwrite an already published archive under the same version.
 
-## 5. Validate at the right level
+## 5. Maintain the release pairing
 
-Unit and race tests validate code paths; temporary Debian lifecycle tests validate accounts, service state and recovery; real Agent reports and HTTPS verify a specific installation; a soak requires real elapsed time and retained evidence. Historical RC4/RC2 M5 results do not become a fresh 0.1.0 soak by rebuilding the binary.
+Review upstream changes by component. Record accepted and skipped changes, including local adaptations that a merge-base comparison cannot identify. Keep the reviewed security defaults. When Web changes, test the pinned build and update `frontend.lock.json` before embedding it. Check probe aggregation, report freshness, task assignment, retention and recovery with the matching Agent.
+
+After publishing verified Server and Agent assets, review the [Manager manifest](https://github.com/mxh110708/may-vps-manager/blob/main/config/may-monitor.json) separately. Verify the exact asset URLs, lengths and SHA-256 digests. May Status uses an independent release and static theme lock.
+
+## 6. Validate at the right level
+
+Unit and race tests validate code paths; temporary Debian lifecycle tests validate accounts, service state and recovery; real Agent reports and HTTPS verify a specific installation; a soak requires real elapsed time and retained evidence. Historical RC4/RC2 M5 results do not become a new soak by rebuilding the binary.
 
 Pure documentation changes need local links, source-contract/example checks and secret review, not a new binary version, upstream release, browser cache reset or production restart.

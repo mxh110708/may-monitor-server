@@ -12,9 +12,9 @@
 | [May Monitor Agent](https://github.com/mxh110708/may-monitor-agent) | 主机采集、连接与上报、执行已配置探测 | 0.1.1 |
 | [May Monitor Web](https://github.com/mxh110708/may-monitor-web) | 默认前端、初始化、管理、历史和告警界面，构建后嵌入 Server | 0.1.1 |
 | [May Status](https://github.com/mxh110708/may-monitor-theme-status) | 经审查、摘要固定的公开状态主题 | 2.2.2-may.18 |
-| [May VPS Manager](https://github.com/mxh110708/may-vps-manager) | Windows 运维控制端，管理组件、私人归档、HTTPS 来源和只读接入 | 1.0.0 |
+| [May VPS Manager](https://github.com/mxh110708/may-vps-manager) | Windows 运维控制端，管理组件、私人归档、HTTPS 来源和只读接入 | 1.0.1 |
 
-以上是 2026-12-23 文档核对时的配套版本；升级前仍要核对所选 Release、锁文件和兼容说明。正式生命周期验收目标为 Debian 12／13 amd64；ARM 等交叉编译附件不等于对应平台已完成运行验收。
+以上为配套版本。升级前仍要核对所选 Release、锁文件和兼容说明。正式生命周期验收目标为 Debian 12／13 amd64；ARM 等交叉编译附件不等于对应平台已完成运行验收。
 
 ## 功能与默认边界
 
@@ -30,7 +30,11 @@
 
 ## 开始使用
 
-推荐在 May VPS Deploy 的实例维护中安装固定 Server 和 Agent。部署流程建立专用账户、回环监听、配置归属和组件快照，再核对 HTTPS 的安装 UUID 与 Agent Token。详见[安装与维护](docs/OPERATIONS.zh-CN.md)及[Deploy 生命周期合同](docs/DEPLOY-LIFECYCLE.zh-CN.md)。
+1. **准备主控。** 通过 [Manager 实例维护](https://github.com/mxh110708/may-vps-manager/blob/main/docs/MONITOR-OPERATIONS.zh-CN.md)安装固定 Server，核对服务归属和回环监听。配置 HTTPS，确认 SSH 与 HTTPS 对应同一安装 UUID。
+2. **初始化后台。** 用私人初始化链接创建管理员。进入内嵌 Web 创建节点，每个节点单独保管自己的令牌。
+3. **安装 Agent。** 核对主机和节点 UUID，等待连续新报告。已有节点重装前先核对旧 Agent 已离线，沿用原节点身份保留历史。
+4. **设置探测与告警。** 为任务明确选择参与节点，检查实际样本和失败比例，再配置告警。新增节点后逐项检查任务成员。
+5. **按需接入。** Manager 的监测视图使用限时只读授权。公开页使用单独审核的 May Status 主题。两者均可在基础采集通过后再配置。
 
 手动运维者应先核对发行附件、SHA-256、工作目录、专用账户和 HTTPS 入口，再启动首次初始化。独立二进制的默认监听为 `0.0.0.0:25774`，**不会因为使用 May 名称就自动只监听回环**；受管部署显式传入回环地址。不要直接运行旧上游安装脚本或将后台无保护暴露到公网。
 
@@ -43,13 +47,13 @@
 | 安装、HTTPS、初始化、Agent 和日常维护 | [运维教程](docs/OPERATIONS.zh-CN.md) / [English](docs/OPERATIONS.en.md) |
 | 历史、探测、阈值、静默和通知 | [数据与告警](docs/MONITORING.zh-CN.md) |
 | SMTP、重试与独立检查发信 | [邮件](docs/EMAIL.zh-CN.md) |
-| Deploy／watchdog 读取授权 | [只读接口](docs/READ-ONLY-INTEGRATION.zh-CN.md) |
+| Manager／watchdog 读取授权 | [只读接口](docs/READ-ONLY-INTEGRATION.zh-CN.md) |
 | 固定前端和源码构建 | [Build](docs/BUILD.md) |
 | 旧轮次验收、已知缺口与变更 | [文档目录](docs/README.md)、[0.1.1 说明](RELEASE-0.1.1.md)、[CHANGELOG](CHANGELOG.md) |
 
 ## 证据与来源
 
-0.1.0 是已验收候选实现的稳定发行。M5 的 24 小时长测使用冻结的 RC4／RC2 资产，保留了一次历史异常及后续采样顺序修正记录；它不是 0.1.0 的另一轮全新 24 小时验收。实际历史、资源和清理证据见[Deploy 收尾记录](https://github.com/mxh110708/may-vps-deploy/blob/main/docs/MONITOR-CLOSEOUT-2026-10-27.zh-CN.md)。
+[0.1.1](RELEASE-0.1.1.md) 修正失败探测对平均延迟的影响，限制上报积压并分批清理历史。升级前保留一致性备份，升级后检查报告新鲜度、历史连续性和探测任务。[早期长测](https://github.com/mxh110708/may-vps-manager/blob/main/docs/MONITOR-CLOSEOUT-2026-10-27.zh-CN.md)使用冻结候选版本，保留当时的异常和修订记录，不能推算当前版本的长测结果。
 
 反馈请附 Server／Agent／Web／主题版本、浏览器、发生时间、数据是否推进和脱敏错误；不要上传数据库、完整备份、节点 Token 或 SMTP 配置。
 
